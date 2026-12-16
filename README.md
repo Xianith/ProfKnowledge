@@ -1,22 +1,34 @@
+<div align="center">
+
+<img src="logo.jpg" alt="ProfKnowledge" width="96">
+
 # ProfKnowledge
 
-[Download on CurseForge](https://www.curseforge.com/wow/addons/profknowledge)
+**Profession knowledge for every character on your account, shared with your guild.** A World of Warcraft (Retail) addon.
 
-A World of Warcraft (Retail) addon that tracks **profession knowledge** across all characters on your account and automatically **syncs data with guild members** who also have the addon installed.
+[![Version](https://img.shields.io/badge/version-0.4.0-1f6feb?style=flat-square)](#current-iteration) [![Latest tag](https://img.shields.io/github/v/tag/Xianith/ProfKnowledge?style=flat-square&label=latest%20tag)](../../tags) [![WoW](https://img.shields.io/badge/WoW-Retail%2012.0%20Midnight-f8b700?style=flat-square)](#requirements) [![Status](https://img.shields.io/badge/status-stable-2ea043?style=flat-square)](#current-iteration)
+<br>
+[![Open issues](https://img.shields.io/github/issues/Xianith/ProfKnowledge?style=flat-square&label=open%20issues)](../../issues) [![Last commit](https://img.shields.io/github/last-commit/Xianith/ProfKnowledge?style=flat-square)](../../commits)
 
-## Features
+[Download on CurseForge](https://www.curseforge.com/wow/addons/profknowledge) · [Changelog](CHANGES.txt) · [Report a bug](../../issues/new)
 
-### Account-Wide Knowledge Tracking
-- Automatically scans all professions when you open a crafting window
-- Tracks knowledge points spent, unspent, skill levels, and specialization tree progress for every character
-- Supports all 11 primary and secondary professions: Alchemy, Blacksmithing, Enchanting, Engineering, Herbalism, Inscription, Jewelcrafting, Leatherworking, Mining, Skinning, Tailoring, Cooking, and Fishing
+</div>
 
-### Summary Window
-- Portrait-style frame (matching Blizzard's `ProfessionsBookFrame` aesthetic) showing all tracked characters in a grid
-- Displays knowledge spent and unspent per profession per character
-- Filter by profession using the dropdown in the title bar
-- Opens as a **PK tab** directly on the Professions Book for quick access
-- Import/Export functionality to share data as text strings
+## What it is
+
+ProfKnowledge tracks **profession knowledge** across all characters on your account and automatically **syncs it with guild members** who also have the addon, so you always know which alt or guildie can craft what.
+
+### Account-wide knowledge tracking
+- Scans your professions automatically when you open a crafting window
+- Tracks knowledge spent and unspent, skill levels, and specialization tree progress for every character
+- Covers all 11 primary professions plus Cooking and Fishing
+
+### Summary window
+- A portrait-style frame, matching Blizzard's `ProfessionsBookFrame`, with all your characters and guild members in a grid
+- Knowledge spent and unspent per profession per character, with profession icons and class colors
+- Filter by profession from the dropdown in the title bar
+- Opens from a **PK** tab on the Professions Book
+- Import and export your data as text strings
 
 ### Spec Tree Overlays
 Color-coded overlays on profession specialization tree nodes showing your alts' progress at a glance:
@@ -28,43 +40,78 @@ Color-coded overlays on profession specialization tree nodes showing your alts' 
 
 Hover over any highlighted node to see a tooltip breakdown of every alt's rank on that node.
 
-### Guild Sync
-Automatically shares profession data with guild members running ProfKnowledge:
+### Crafting orders
+- When you pick a recipe on the crafting order form, a panel lists the alts and guild members who can craft it
+- Each crafter shows online or offline status, class color, skill level and quality tier
+- Click a name to fill the **To:** field on the order
 
-- **Designated Router (DR) / Backup DR (BDR) election** -- Addon users are sorted alphabetically; first becomes DR, second becomes BDR. No negotiation needed.
-- **Version vector sync** -- Only transfers data that has actually changed, minimizing bandwidth
-- **Compressed wire format** -- Messages over 200 bytes are compressed with LibDeflate before transmission
-- **Chunked responses** -- Large sync payloads are split into chunks of 10 members to avoid throttling
-- **Delta updates** -- When you scan a profession, the update is broadcast to the guild immediately
-- Guild roster data is stored per-guild in SavedVariables so you keep data across sessions
+### Auction House reminder
+- When you're about to buy something an alt or guild member can craft, the buy button gets a 15-second countdown and the top 3 crafters, online or offline
+- Works with the default Auction House and Auctionator; turn it off with `/pk guilt`
 
-### Slash Commands
+### Guild sync
+Shares profession data with guild members running ProfKnowledge:
+
+- **One exchange on login:** a full sync when you log in, then no background traffic
+- **On demand:** opening the PK window or the Professions Book triggers a sync, with a 5-minute cooldown
+- **Designated Router (DR) / Backup DR (BDR) election:** addon users are sorted alphabetically; the first becomes DR and the second BDR, with no negotiation needed
+- **Version vectors:** only changed data is sent, and newer data always wins
+- **Compressed and chunked:** messages over 200 bytes are compressed with LibDeflate, and large payloads are split into chunks to avoid throttling
+- Your whole alt roster is shared, and guild data is saved per guild so it survives between sessions
+
+### Public API
+Other addons can read ProfKnowledge's data through the global `ProfKnowledgeAPI`: who can craft a recipe or item, characters by profession, specializations, and a callback when data updates.
+
+## Installation
+
+1. Download and extract into your `Interface/AddOns/` folder, or install it from [CurseForge](https://www.curseforge.com/wow/addons/profknowledge)
+2. The folder should be named `ProfKnowledge`
+3. Log in and open any profession window: your data is scanned automatically
+4. Click the **PK** tab on the Professions Book to see the summary, or type `/pk`
+
+## Slash commands
 
 | Command | Description |
 |---------|-------------|
 | `/pk` | Toggle the summary window |
 | `/pk help` | Show all available commands |
-| `/pk scan` | Force re-scan current character's professions |
+| `/pk scan` | Re-scan the current character's professions |
 | `/pk list` | List all tracked characters in chat |
 | `/pk export` | Export all character data to a copyable text window |
 | `/pk import` | Import character data from an export string |
 | `/pk delete <name>` | Remove a character from tracking |
-| `/pk debug` | Toggle debug messages |
 | `/pk guild` | Show guild sync status (role, online users, roster size) |
-| `/pk sync` | Force a guild sync request |
-| `/pk guildsync` | Toggle guild sync on/off |
-
-## Installation
-
-1. Download and extract into your `Interface/AddOns/` folder (or install via CurseForge)
-2. The folder should be named `ProfKnowledge`
-3. Log in and open any profession window -- your data will be scanned automatically
-4. Click the **PK** tab on the Professions Book to view the summary, or type `/pk`
+| `/pk sync` | Ask the guild for a sync |
+| `/pk guildsync` | Turn guild sync on or off |
+| `/pk guilt` | Turn the Auction House reminder on or off |
+| `/pk debug` | Toggle debug messages |
 
 ## Requirements
 
-- **World of Warcraft Retail** (The War Within / Midnight) -- Interface version 120000+
-- **Guild membership** is required for guild sync features (the rest of the addon works without a guild)
+- **World of Warcraft Retail** (Midnight), interface 120000 or 120001
+- **Guild membership** for the guild sync features; everything else works without a guild
+
+## Current iteration
+
+| | |
+| --- | --- |
+| **Version** | 0.4.0 (31 March 2026) |
+| **Game version** | Retail, interface 120000 and 120001 (Midnight) |
+| **Releases** | 10 tagged releases, v0.1.0 to v0.3.3; v0.4.0 is in the code but not tagged yet |
+
+- **v0.1 (6 March 2026):** account-wide tracking, the summary window and guild sync
+- **v0.2 (7 March 2026):** spec tree overlays for guild members, a cleaner summary window, and much less guild traffic
+- **v0.3 (7 to 17 March 2026):** the sync overhaul (one exchange on login, then silent), overlay fixes, compatibility with CraftSim and other addons, and taint fixes
+- **v0.4 (31 March 2026):** the crafting orders panel, the public API, and the Auction House reminder
+
+The full history is in [`CHANGES.txt`](CHANGES.txt).
+
+## Built with
+
+- **Language:** Lua, plus XML for the library manifest
+- **Game APIs:** WoW addon API, Blizzard's professions and crafting order frames, `EventRegistry`
+- **Packaging:** the CurseForge packager (`.pkgmeta`)
+- **Built with:** [Claude Code](https://claude.com/claude-code)
 
 ## Libraries Used
 
@@ -99,9 +146,14 @@ ProfKnowledge/
   Comm.lua             -- AceComm/AceSerializer/LibDeflate messaging layer
   Sync.lua             -- DR/BDR election, version vectors, sync protocol
   UI.lua               -- Summary window, spec tree overlays, slash commands
+  API.lua              -- ProfKnowledgeAPI for other addons
   Libs/                -- Embedded libraries
     embeds.xml         -- Library load manifest
 ```
+
+## Feedback
+
+Found a bug or a wrong number on a spec tree? [Open an issue](../../issues/new) with the profession and what you expected to see.
 
 ## License
 
